@@ -58,5 +58,5 @@ services:
       - --ctx
       - ${CTX}
       - ${PROCESSING_UNIT}
-      - --model
-      - /models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+#      - --model
+#      - /models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
