@@ -1,0 +1,6 @@
+.env
+/cache/*
+/keys/*
+/log/*
+/models/*
+/open-webui/*

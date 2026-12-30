@@ -1,0 +1,17 @@
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN RS_VERSION=$(wget -qO- https://api.github.com/repos/RustingStudio/RustingStrata/releases | grep '"tag_name":' | head -n 1 | cut -d'"' -f4) \
+    && echo "=====================================================" \
+    && echo "     Скачиваем RustingStrata версии: ${RS_VERSION}"    \
+    && echo "=====================================================" \
+    && wget -q "https://github.com/RustingStudio/RustingStrata/releases/download/${RS_VERSION}/rustingstrata-linux-x86_64"  -O /usr/local/bin/rustingstrata \
+    && chmod +x /usr/local/bin/rustingstrata \
+    && mkdir /models
+
+CMD ["rustingstrata", "serve", "--fast-cpu", "--models-dir", "/models", "--addr", "0.0.0.0:8080", "--threads", "6", "--ctx", "32768"]
+EXPOSE 8080

@@ -1,0 +1,62 @@
+x-podman:
+  in_pod: false
+
+services:
+  webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    container_name: openweb-ui
+    userns_mode: "keep-id:uid=10001,gid=10001"
+    ports:
+      - "8888:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://rustingstrata:8080/v1
+      - OPENAI_API_KEY=${API_KEY}
+    volumes:
+      - ./open-webui:/app/backend/data
+    depends_on:
+      - rustingstrata
+    restart: unless-stopped
+
+  rustingstrata:
+    build:
+      context: .
+      dockerfile: Dockerfile.rustingstrata
+    image: rustingstrata
+    container_name: rustingstrata
+    userns_mode: "keep-id:uid=10001,gid=10001"
+    group_add:
+      - keep-groups
+    devices:
+      - /dev/dri
+#      - /dev/dri/renderD128
+    restart: unless-stopped
+    mem_limit: 26g
+    environment:
+      - XDG_CACHE_HOME=/cache
+    ports:
+      - "${BIND_ADDR}:${BIND_PORT}:${BIND_PORT}"
+    volumes:
+      - ${MODELS_DIR}:/models:ro
+      - ./cache:/cache
+      - ./keys:/etc/strata
+      - ./log:/var/log/rustingstrata
+    entrypoint: ["rustingstrata"]
+    command:
+      - serve
+      - --models-dir
+      - /models
+      - --usage-log
+      - /var/log/rustingstrata/usage.log
+      - --api-keys
+      - /etc/strata/keys.txt
+      - --api-key
+      - ${API_KEY}
+      - --addr
+      - ${BIND_ADDR}:${BIND_PORT}
+      - --threads
+      - ${THREADS}
+      - --ctx
+      - ${CTX}
+      - ${PROCESSING_UNIT}
+      - --model
+      - /models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
