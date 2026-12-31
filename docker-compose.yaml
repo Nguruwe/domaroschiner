@@ -11,6 +11,8 @@ services:
     environment:
       - OPENAI_API_BASE_URL=http://rustingstrata:8080/v1
       - OPENAI_API_KEY=${API_KEY}
+      - XDG_CACHE_HOME=/cache
+      - XDG_DATA_HOME=/cache/data 
     volumes:
       - ./open-webui:/app/backend/data
     depends_on:
@@ -58,5 +60,66 @@ services:
       - --ctx
       - ${CTX}
       - ${PROCESSING_UNIT}
-#      - --model
-#      - /models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+
+  sd-server:
+    image: ghcr.io/leejet/stable-diffusion.cpp:master-vulkan
+    container_name: sd-server
+    userns_mode: "keep-id"
+    devices:
+      - /dev/dri
+    group_add:
+      - keep-groups
+    volumes:
+      - ./models/image:/models:ro
+    entrypoint: ["/sd-server"]
+    command:
+      - --diffusion-model
+      - /models/diffusion_models/qwen-image-2.1-turbo-Q4_K_M.gguf
+      - --vae
+      - /models/vae/qwen_image_2.1_vae_bf16.safetensors
+      - --llm
+      - /models/text_encoders/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf
+      - --listen-ip
+      - 0.0.0.0
+      - --listen-port
+      - "8081"
+      - --backend
+      - "diffusion=vulkan0,te=cpu,vae=cpu"
+      - --attn-type
+      - "auto,diffusion=off"
+      - --vae-tiling
+      - --threads
+      - "8"
+      - --steps
+      - "8"
+      - --cfg-scale
+      - "1.0"
+      - --sampling-method
+      - "euler"
+      - --sigmas
+      - "1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568,0.0"
+      - --auto-fit
+      - "off"
+      - --segmented-compute
+      - "off"
+      - --conditioning-cache-size
+      - "16"
+      - --eager-load
+      - --weight-residency-ttl
+      - "-1"
+      - --batched-cfg
+      - "off"
+#----------------------------------------------------------------------------------
+      - --model-dir
+      - /models
+      - --output-dir
+      - /outputs
+      - --cors-origins
+      - "http://localhost:8888,http://localhost,http://sd-server:8081"   # <-- добавьте ваш Origin
+      - --listen-ip
+      - 0.0.0.0
+#----------------------------------------------------------------------------------
+    ports:
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+    mem_limit: 22g
