@@ -12,7 +12,9 @@ services:
       - OPENAI_API_BASE_URL=http://rustingstrata:8080/v1
       - OPENAI_API_KEY=${API_KEY}
       - XDG_CACHE_HOME=/cache
-      - XDG_DATA_HOME=/cache/data 
+      - XDG_DATA_HOME=/cache/data
+      - ENABLE_TOOL_SEARCH=true
+      - TOOL_SEARCH_DEFER_BUILTIN_TOOLS=true
     volumes:
       - ./open-webui:/app/backend/data
     depends_on:
