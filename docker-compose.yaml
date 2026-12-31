@@ -9,11 +9,13 @@ services:
     ports:
       - "8888:8080"
     environment:
+      - TZ=${TZ}
       - OPENAI_API_BASE_URL=http://rustingstrata:8080/v1
       - OPENAI_API_KEY=${API_KEY}
       - ENABLE_TOOL_SEARCH=true
       - TOOL_SEARCH_DEFER_BUILTIN_TOOLS=true
     volumes:
+      - /etc/localtime:/etc/localtime:ro
       - ./open-webui:/app/backend/data
     depends_on:
       - rustingstrata
@@ -34,11 +36,13 @@ services:
     restart: unless-stopped
     mem_limit: 26g
     environment:
+      - TZ=${TZ}
       - XDG_CACHE_HOME=/cache
       - XDG_DATA_HOME=/cache/data
     ports:
       - "${BIND_ADDR}:${BIND_PORT}:${BIND_PORT}"
     volumes:
+      - /etc/localtime:/etc/localtime:ro
       - ${MODELS_DIR}:/models:ro
       - ./cache:/cache
       - ./keys:/etc/strata
@@ -70,7 +74,11 @@ services:
       - /dev/dri
     group_add:
       - keep-groups
+    environment:
+      - TZ=${TZ}
     volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
       - ./models/image:/models:ro
     entrypoint: ["/sd-server"]
     command:
