@@ -1,1 +1,37 @@
-# Intentionally empty: image default is replaced by rustingstrata.conf
+# openwebui.localhost
+server {
+    listen 8080;
+#    server_name openweb-ui.localhost;
+    server_name localhost;
+    location / {
+        proxy_pass http://openweb-ui:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+
+# rustingstrata.localhost
+server {
+    listen 8080;
+    server_name rustingstrata.localhost;
+    location / {
+        proxy_pass http://rustingstrata:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Authorization "Bearer ${API_KEY}";
+    }
+}
+
+# sdserver.localhost (если тоже нужен доступ через прокси)
+server {
+    listen 8080;
+    server_name sd-server.localhost;
+    location / {
+        proxy_pass http://sd-server:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
