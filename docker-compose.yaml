@@ -87,6 +87,8 @@ services:
       - /models/vae/qwen_image_2.1_vae_bf16.safetensors
       - --llm
       - /models/text_encoders/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf
+      - --llm_vision
+      - /models/text_encoders/mmproj-Qwen3VL-8B-Instruct-F16.gguf
       - --listen-ip
       - 0.0.0.0
       - --listen-port

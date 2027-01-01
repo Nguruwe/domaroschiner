@@ -28,6 +28,7 @@ server {
 server {
     listen 8080;
     server_name sd-server.localhost;
+    client_max_body_size 100M;
     location / {
         proxy_pass http://sd-server:8081;
         proxy_set_header Host $host;
