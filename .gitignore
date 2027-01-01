@@ -1,4 +1,7 @@
 .env
+/.nginx/*
+!/.nginx/templates/
+!/.nginx/templates/*.conf
 /cache/*
 /keys/*
 /log/*
