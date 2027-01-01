@@ -2,6 +2,7 @@
 server {
     listen 8080 default_server;
     server_name localhost openwebui.localhost open-web-ui.localhost;
+    client_max_body_size 100M;
     location / {
         proxy_pass http://openweb-ui:8080;
         proxy_set_header Host $host;

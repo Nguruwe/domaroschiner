@@ -41,7 +41,7 @@ services:
       - XDG_DATA_HOME=/cache/data
     volumes:
       - /etc/localtime:/etc/localtime:ro
-      - ${MODELS_DIR}:/models:ro
+      - ${MODELS_DIR}:/models
       - ./cache:/cache
       - ./keys:/etc/strata
       - ./log:/var/log/rustingstrata
@@ -57,7 +57,7 @@ services:
       - --api-key
       - ${API_KEY}
       - --addr
-      - ${BIND_ADDR}:${BIND_PORT}
+      - 0.0.0.0:8080
       - --threads
       - ${THREADS}
       - --ctx
